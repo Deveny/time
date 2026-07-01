@@ -317,11 +317,105 @@
 
         .field>div:hover img {
         }
-       
+
+        /* ============ MOBILE ============ */
+        .mobile-toggle {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+
+            .mobile-toggle {
+                display: block;
+                position: fixed;
+                top: 1rem;
+                right: 1rem;
+                width: 2.5rem;
+                height: 2.5rem;
+                border-radius: 50%;
+                background-image: radial-gradient(at 35% 35%, violet, purple);
+                z-index: 4000;
+                cursor: pointer;
+                box-shadow: 0 0 0.6rem rgba(0,0,0,0.4);
+            }
+
+            .nav {
+                display: none;
+            }
+
+            .nav.nav-open {
+                display: block;
+                position: fixed;
+                inset: 0;
+                width: 100vw;
+                height: 100vh;
+                background-color: #5a5a5a;
+                z-index: 3500;
+                padding: 5rem 2rem 2rem 2rem;
+                backdrop-filter: none;
+                float: none;
+                overflow-y: auto;
+            }
+
+            /* No grid / detailed / freeform on mobile — screen too small */
+            .modes {
+                display: none;
+            }
+
+            .field {
+                width: 100vw;
+                padding: 1rem;
+            }
+
+            /* Force a simple vertical column, overriding any inline JS positioning */
+            .field > div {
+                position: relative !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                height: 9rem !important;
+                display: block !important;
+                margin: 0 0 1rem 0 !important;
+                transform: none !important;
+                opacity: 1 !important;
+            }
+
+            .field > div.away {
+                opacity: 1 !important;
+                transform: none !important;
+            }
+
+            /* No resize toolbar needed in fixed mobile column */
+            .toolbar {
+                display: none;
+            }
+
+            /* Info appears underneath the tapped card, not as a side panel */
+            .work-info {
+                position: relative;
+                margin-left: 0;
+                padding-left: 0;
+                width: 100%;
+                height: auto;
+                padding: 1rem 0 0 0;
+                display: none;
+            }
+
+            .work-info.mobile-open {
+                display: block;
+            }
+
+            h3 {
+                font-size: 1rem;
+            }
+        }
+
     </style>
 </head>
 
 <body>
+
+    <div class="mobile-toggle"></div>
 
     <div class="nav">
         <div class="modes">
@@ -724,9 +818,9 @@
 
 <script>
     window.addEventListener('load', () => {
-        //scramble();
-        $('#random').click();
-        //	gsap.from('.item', {autoAlpha: 0, yPercent: 30, stagger: 0.04});
+        if (window.innerWidth > 768) {
+            $('#random').click();
+        }
     });
 
     function relay(x) {
@@ -840,6 +934,30 @@
         $(".field > div").mousedown(function () {
             $(this).css('zIndex', '+1');
         });
+
+        // Mobile: purple ball opens/closes fullscreen nav
+        $('.mobile-toggle').on('click', function () {
+            $('.nav').toggleClass('nav-open');
+        });
+
+        // Mobile: tap a card to reveal info below it, closing any other open one
+        if (window.innerWidth <= 768) {
+            $(".field > div").off('mouseenter mouseleave');
+            $(".field > div").on('click', function () {
+                var item = $(this);
+                var info = item.find('.work-info');
+                var isOpen = info.hasClass('mobile-open');
+
+                $('.work-info').removeClass('mobile-open').slideUp(200);
+                $('.field > div video').each(function () { this.pause(); });
+
+                if (!isOpen) {
+                    info.addClass('mobile-open').slideDown(200);
+                    var vid = item.find('.video video')[0];
+                    if (vid) { vid.play(); }
+                }
+            });
+        }
 
     });
 
