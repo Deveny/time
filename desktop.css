@@ -156,6 +156,7 @@ img {
 	text-underline-offset: 0.2em;
 	text-decoration-color: var(--color-link);
 	transition: color 0.3s, text-decoration-color 0.3s;
+	white-space: nowrap;
 }
 
 .header a:hover {
@@ -279,6 +280,7 @@ img {
 	filter: blur(0px);
 	pointer-events: auto;
 	overflow: visible;
+	white-space: nowrap;
 }
 
 .key.active {
