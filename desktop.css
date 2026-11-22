@@ -359,7 +359,7 @@ img {
 }
 
 .helpdesk {
-	padding: 5px;
+	padding: 1.5rem; /*aangepast met natte vinger van 5px naar dit*/
 	position: absolute;
 	top: 0;
 	pointer-events: none;
@@ -382,7 +382,7 @@ img {
 	top: 0;
 	right: 0;
 	text-align: right;
-	padding: 0;
+	padding: 1.5rem; /*aangepast met natte vinger*/
 	transition: opacity 0.5s;
 }
 
@@ -395,7 +395,7 @@ img {
 
 .qmark {
 	pointer-events: auto;
-	font-size: 1.75rem;
+	font-size: 2.75rem;
 }
 
 .helpdesk:hover {
@@ -403,7 +403,7 @@ img {
 }
 
 .helpdesk p {
-	font-size: 3rem;
+	font-size: 2rem;
 	text-align: center;
 	opacity: 0;
 	transition: all 0.3s;

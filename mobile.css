@@ -266,7 +266,7 @@ a {
 
 .qmark {
 	pointer-events: auto;
-	font-size: 1.2rem;
+	font-size: 1.5rem;
 }
 
 /* Overlay: near fullscreen on tap */
@@ -333,7 +333,7 @@ a {
 
 /* Helpdesk */
 .helpdesk {
-	padding: 5px;
+	padding: 1rem;
 	position: absolute;
 	top: 0;
 	pointer-events: none;
@@ -362,7 +362,7 @@ a {
 .refresher {
 	position: relative;
 	text-align: right;
-	padding: 0.5rem 1rem;
+	padding: 1rem;
 }
 
 /* Slideshow */
