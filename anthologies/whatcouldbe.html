@@ -1,7 +1,7 @@
 <html>
 
 <head>
-    <title>Benjamin</title>
+    <title>Could be</title>
     <link rel="shortcut icon" href="../assets-hoofd.jpeg">
     <meta name="viewport" content="width=device-width">
 
@@ -29,7 +29,46 @@
             height: 22600px;
             text-align: center;
             font-family: Arial, sans-serif;
+            font-size: 1.5rem;
         }
+
+
+        .page-loader{
+	width: 100%;
+	height: 100%;
+	position: absolute;
+	background: #272727;
+	z-index: 4000;
+        }
+
+        .laadbal{
+            border-radius: 50%;
+            width: 5rem;
+            height: 5rem;
+            background-image: radial-gradient(at 40% 40%, lavender, indigo, gray);
+
+            position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+        animation: lds-circle 4.4s cubic-bezier(0, 0.2, 0.8, 1) infinite;
+}
+@keyframes lds-circle {
+  0%, 100% {
+    animation-timing-function: cubic-bezier(0.5, 0, 1, 0.5);
+  }
+  0% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(1800deg);
+    animation-timing-function: cubic-bezier(0, 0.5, 0.5, 1);
+  }
+  100% {
+    transform: rotate(3600deg);
+  }
+}
+
 
         p {
             color: yellow;
@@ -50,14 +89,6 @@
             text-shadow: white;
         }
 
-        h2 {
-            font-size: 6rem;
-            font-weight: bolder;
-            color: blue;
-            mix-blend-mode: difference;
-            filter: blur(0.5px);
-            padding-top: 3em;
-        }
 
         #content {
             position: fixed;
@@ -101,13 +132,13 @@
         }
 
         .frame img {
-            border-radius: 10px;
             margin: 0;
 
             position: absolute;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
+            border: 0.5px dashed white;
         }
 
 
@@ -125,46 +156,17 @@
         }
 
 
-        .close {
-            -webkit-text-stroke-width: 1px;
-            -webkit-text-stroke-color: black;
-            position: absolute;
-            top: 2em;
-            right: 2em;
-            color: white;
-            font-size: 3em;
-            font-weight: bold;
-            transition: 0.3s;
+        
 
-        }
-
-        .close:focus {
-            color: #bbb;
-            text-decoration: none;
-            cursor: pointer;
-        }
-
-        .info {
-            position: fixed;
-            left: 0;
-            width: 25%;
-            height: 100%;
-            z-index: 3000;
-            text-align: left;
-            padding: 2rem;
-            display: none;
-        }
 
         .nav {
             position: fixed;
             right: 0;
             
-            height: 98%;
             z-index: 3000;
             text-align: right;
             padding: 1rem;
             color: lavender;
-
         }
 
         .nav a,
@@ -173,7 +175,6 @@
             text-decoration: none;
             text-transform: uppercase;
             display: block;
-            font-size: 10px;
             line-height: 1.5;
         }
 
@@ -204,54 +205,8 @@
             display: NONE;
         }
 
-        .counter {
-            font-size: 3rem;
-            position: fixed;
-            height: 50%;
-            width: 50%;
-            display: none;
-            z-index: 3000;
-        }
+       
 
-        .multi {
-            width: 100%;
-            transform: translateX(-25%);
-
-        }
-
-        .multi img {
-            position: relative;
-            transform: none;
-            top: 0;
-            left: 0;
-            display: inline;
-        }
-
-        .full {
-            background-color: gray;
-            width: 100%;
-            height: 100%;
-            position: fixed;
-            z-index: 2500;
-            top: 0;
-            left: 0;
-            display: none;
-            padding: 3rem;
-        }
-
-        .contact {
-            background-image: url(line/me.jpg);
-            background-size: cover;
-        }
-
-        .contact p {
-            padding: 0;
-            margin: auto 0;
-            text-transform: uppercase;
-            color: white;
-            font-style: normal;
-
-        }
 
         /* css van webw */
         .btn {
@@ -266,18 +221,6 @@
             margin-right: 0.10rem;
         }
 
-        .b1 {
-            background-image: radial-gradient(at 40% 40%, orange, b1);
-            content: "x";
-        }
-
-        .b2 {
-            background-image: radial-gradient(at 40% 40%, lightblue, blue)
-        }
-
-        .b3 {
-            background-image: radial-gradient(at 40% 40%, lightb3, b3)
-        }
 
         .magic {
             background-image: radial-gradient(at 40% 40%, lavender, indigo, gray)
@@ -289,11 +232,9 @@
             line-height: 1.5rem;
             /*display: flex;*/
             text-align: right;
-            zoom:0.8;
         }
         .msg{
             text-align: right;
-            zoom: 0.8;
             bottom: 1rem;
             position:absolute;
             color:white;
@@ -331,27 +272,35 @@
             height: 15rem;
             width: 24rem;
         }
+
+        @media only screen and (max-width: 1100px) {
+body{
+    font-size: 1.1rem;
+}
+            .nav{
+                width: 100%;
+            }
+  .toggle {
+    font-size: 1.5 rem;
+    text-align: center;
+    width: 100%;
+  }
+}
     </style>
 </head>
 
 <body>
-    <div class="info">
-
-
-    </div>
-    <div class="counter">
-
-    </div>
-    <div class="full contact">
+    <div class="page-loader">
+        <div class="laadbal"></div>
     </div>
     <div class="nav">
         <div class="filters">
             <div class="toggle">
-                I'M A SCROLLER
+                SCROLLABLE
                 <div class="toggle-element" id="lofi">
                     <div class="btn magic"></div>
                 </div>
-                I'M A DRAGGER
+                DRAGGABLE
             </div>
         </div>
        
@@ -362,19 +311,67 @@
     <div id="content">
         <div id="viewport">
             
+            <div class="frame"> <img src="mb1/bom1.jpeg" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom2.jpeg" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom3.jpeg" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom4.png" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom5.jpg" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom6.png" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom7.png" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom8.jpeg" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom9.jpeg" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom10.jpeg" width="700"> </div>
 
 
+            <div class="frame"> <img src="mb1/bom11.png" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom12.jpeg" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom13.jpeg" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom14.png" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom15.jpeg" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom16.jpeg" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom17.png" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom18.jpeg" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom20.jpeg" width="700"> </div>
 
+            <div class="frame"> <img src="mb1/bom21.jpeg" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom22.jpeg" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom23.png" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom24.png" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom25.jpeg" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom26.jpeg" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom27.jpeg" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom28.jpeg" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom29.jpeg" width="700"> </div>
+
+            <div class="frame"> <img src="mb1/bom30.jpeg" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom31.png" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom32.jpeg" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom33.jpeg" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom34.jpeg" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom35.jpeg" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom36.png" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom37.png" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom39.png" width="700"> </div>
+
+            <div class="frame"> <img src="mb1/bom40.jpg" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom41.jpeg" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom42.png" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom43.png" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom44.jpeg" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom45.png" width="700"> </div>
+            <div class="frame"> <img src="mb1/bom38.png" width="700"> </div>
 
         </div>
     </div>
 
     <script>
-        window.addEventListener('load', () => {
-            //scramble();
-            // $('#random').click();
-            //	gsap.from('.item', {autoAlpha: 0, yPercent: 30, stagger: 0.04});
-        });
+        $(window).on('load',function(){
+	setTimeout(function(){ // allowing 3 secs to fade out loader
+	$('.page-loader').fadeOut('slow');
+	},3500);
+});
+       
+
         function disableScroll() {
             // Get the current page scroll position
             scrollTop = window.pageYOffset || document.documentElement.scrollTop;
@@ -448,29 +445,10 @@
             $(".counter").text("scrollTop:" + g);
         }
 
-        var folder = "./mb1/";
-        $.ajax({
-            url: folder,
-            success: function (data) {
-               // $(data).find("a").attr("href", function (i, val) {
-                 //   if (val.match(/\.(jpe?g|png|gif)$/)) {
-                   //     $("#viewport").append("<div class='frame'> <img src='" + val + "' width='700'> </div>");
-                    //    console.log(val); } });
-                    const viewport = document.getElementById("viewport");
+        
+                 
+        
 
-                    for (let i = 1; i <= 45; i++) {
-            let div = document.createElement("div");
-            div.className = "frame";
-
-            let img = document.createElement("img");
-            img.src = `mb1/bom${i}.png`;
-            img.width = 700;
-
-            div.appendChild(img);
-            viewport.appendChild(div);
-        }
-
-            }, complete: function () {
                 if (!$('.frame').hasClass('random')) {
                     var lastPos = document.body.scrollTop || document.documentElement.scrollTop,
                         perspective = 210,
@@ -516,8 +494,7 @@
 
 
 
-            }
-        });
+            
         $('#lofi').click(function () {
             if ($('#lofi').hasClass('active')){
                 $(window).scrollTop(0);
