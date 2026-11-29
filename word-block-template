@@ -1,4 +1,4 @@
-<!-- 2025 WISHING WELL VIDEO-->
+<!-- TEMPLATE VIDEO : 2025 WISHING WELL VIDEO-->
 				<div class="awork random awork-vid">
 					<video autoplay="" muted="" loop="" class="overlay">
 						<source src="assets/bgs/green.mp4" type="video/mp4">
@@ -9,7 +9,7 @@
 					<span class="hidden"> well about all things lost and found and finding greener grass</span>
 					<div class="closer"><span class="qmark close-button">&#10005; </span></div>
 				</div>
-<!-- 2023 CHAPPAL -->
+<!-- TEMPLATE HORIZONTAL IMG: 2023 CHAPPAL -->
 				<div class="awork random awork-h">
 					<div class="overlay" style="background-image: url(assets/bgs/keyboard.jpg);"></div>
 					<span class="hidden">sealso keys, sixteen landscape foam buttons on a black rocking semi-cylindrical
@@ -21,7 +21,7 @@
 					<div class="work-meta"><span class="work-medium">sculpture, installation</span><span class="work-year">2022</span></div>
 					<div class="closer"><span class="qmark close-button">&#10005; </span></div>
 				</div>
-<!-- 2024 SPELLBOOK -->
+<!-- TEMPLATE VERTICAL IMG: 2024 SPELLBOOK -->
 				<div class="awork random awork-v">
 					<div class="overlay" style="background-image: url(assets/bgs/spellbook.JPG);"></div>
 					<span class="hidden">part of ongoing research on icons,</span> <span class="key">symbols</span><span
@@ -31,7 +31,7 @@
 				</div>
 
 
-
+WIPS:
 
 <!-- 2025 Disk -->
 				<div class="awork random awork-h">
