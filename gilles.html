@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gilles</title>
+<style>
+:root{
+  --bg:#aab9b3; --fg:#ffffff; --dim:rgba(255,255,255,.55); --line:rgba(255,255,255,.75); --tile:rgba(255,255,255,.18);
+  --font:"Neue Haas Grotesk Display","Neue Haas Grotesk Text Pro","Neue Haas Grotesk","Helvetica Neue",Helvetica,Arial,sans-serif;
+  color-scheme:light;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#2b3431;--dim:rgba(255,255,255,.4);--line:rgba(255,255,255,.5);--tile:rgba(255,255,255,.08);color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#2b3431;--dim:rgba(255,255,255,.4);--line:rgba(255,255,255,.5);--tile:rgba(255,255,255,.08);color-scheme:dark}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);letter-spacing:-.02em;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+header{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;display:flex;justify-content:space-between;padding:28px 4vw 0;font-size:1.05rem;font-weight:600;z-index:5}
+header a{color:inherit;text-decoration:none;cursor:pointer}
+#clock{font-weight:400;font-variant-numeric:tabular-nums;letter-spacing:0;opacity:.85}
+nav{position:fixed;left:0;right:0;z-index:4;display:flex;
+  top:calc(100% - 24vh);height:24vh;font-size:4.7vw;font-weight:500;line-height:1;
+  transition:top .9s cubic-bezier(.7,0,.2,1),height .9s cubic-bezier(.7,0,.2,1),font-size .9s cubic-bezier(.7,0,.2,1)}
+nav a{flex:0 0 auto;display:flex;align-items:center;padding:0 1.1vw 1vw;border-left:1px solid var(--line);color:var(--dim);text-decoration:none;cursor:pointer;
+  letter-spacing:-.06em;transition:color .25s,padding .9s cubic-bezier(.7,0,.2,1)}
+nav a:first-child{margin-left:2vw}
+nav a:hover,nav a.on{color:var(--fg)}
+body:not([data-view="home"]) nav{top:calc(env(safe-area-inset-top,0px) + 72px);height:3.4rem;font-size:1.9rem}
+body:not([data-view="home"]) nav a{padding:0 1.4rem 0 .9rem;letter-spacing:-.04em}
+main{position:relative;z-index:2;padding:calc(env(safe-area-inset-top,0px) + 170px) 4vw 12vh;opacity:0;pointer-events:none;transition:opacity .6s .55s}
+body:not([data-view="home"]) main{opacity:1;pointer-events:auto}
+section{display:none}
+section.on{display:block}
+h1{font-size:clamp(3rem,9vw,8rem);font-weight:500;letter-spacing:-.06em;line-height:.9;margin:0 0 4vh;text-transform:lowercase}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.tile{aspect-ratio:4/5;background:var(--tile);display:flex;align-items:flex-end;padding:12px;font-size:.85rem;opacity:.9}
+.about{max-width:42rem;font-size:clamp(1.2rem,2.2vw,1.7rem);line-height:1.25;letter-spacing:-.02em}
+.about p{margin:0 0 1.2em}
+.about small{display:block;opacity:.7;font-size:.9rem;margin-top:2em}
+@media (max-width:700px){
+  nav{flex-wrap:wrap;font-size:11vw;height:34vh;top:calc(100% - 34vh)}
+  nav a{padding:0 3vw 2vw}
+  body:not([data-view="home"]) nav{height:auto;font-size:1.4rem;flex-wrap:wrap;top:calc(env(safe-area-inset-top,0px) + 64px)}
+  body:not([data-view="home"]) nav a{padding:.1rem .9rem .1rem .6rem}
+  main{padding-top:calc(env(safe-area-inset-top,0px) + 190px)}
+}
+</style>
+</head>
+<body data-view="home">
+<canvas id="c"></canvas>
+<header><a id="name" href="#">Gilles</a><span id="clock">Time 00:00.00</span></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<script>
+const CATS=["sculpture","drawing","photo","video","electronics","about"];
+const nav=document.getElementById("nav"), main=document.getElementById("main");
+CATS.forEach(c=>{
+  nav.insertAdjacentHTML("beforeend",`<a href="#${c}" data-c="${c}">${c}</a>`);
+  const body=c==="about"
+    ? `<div class="about"><p>Short text about Gilles and the work goes here.</p><p>Exhibitions, education and contact details can follow.</p><small>email@example.com</small></div>`
+    : `<div class="grid">${[1,2,3,4,5,6].map(i=>`<div class="tile">${c} ${String(i).padStart(2,"0")}</div>`).join("")}</div>`;
+  main.insertAdjacentHTML("beforeend",`<section id="s-${c}"><h1>${c}</h1>${body}</section>`);
+});
+function route(){
+  const h=location.hash.slice(1), v=CATS.includes(h)?h:"home";
+  document.body.dataset.view=v;
+  document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==="s-"+v));
+  nav.querySelectorAll("a").forEach(a=>a.classList.toggle("on",a.dataset.c===v));
+  scrollTo(0,0);
+}
+addEventListener("hashchange",route); route();
+
+/* clock */
+const clock=document.getElementById("clock"), t0=performance.now();
+/* letter paths */
+const cv=document.getElementById("c"), ctx=cv.getContext("2d");
+let W,H,dpr;
+function size(){dpr=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener("resize",size); size();
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const st=CATS.map((c,i)=>({k:i,t:i*7,a:0,on:false}));
+nav.querySelectorAll("a").forEach((a,i)=>{
+  a.addEventListener("mouseenter",()=>{if(document.body.dataset.view==="home")st[i].on=true});
+  a.addEventListener("mouseleave",()=>st[i].on=false);
+});
+function pt(t,k){
+  const x=.5+.38*Math.sin(2.1*t+k*1.3)+.06*Math.sin(5*t+k);
+  const y=.5+.5*Math.sin(3.3*t+k*.7+1)*.9;
+  return [x*W, H*(.12+.5*y)];
+}
+const N=90, DT=.04;
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000); last=now;
+  const e=now-t0, m=Math.floor(e/60000), s=Math.floor(e/1000)%60, cs=Math.floor(e/10)%100;
+  clock.textContent="Time "+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")+"."+String(cs).padStart(2,"0");
+  ctx.clearRect(0,0,W,H);
+  const home=document.body.dataset.view==="home";
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.font="500 "+(W<700?13:16)+"px "+getComputedStyle(document.body).fontFamily;
+  st.forEach(o=>{
+    const target=(o.on&&home&&!still)?1:0;
+    o.a+=(target-o.a)*Math.min(1,dt*(target?4:2.5));
+    if(o.a<.01)return;
+    o.t+=dt*(.35+.5*o.a);
+    const w=CATS[o.k].toUpperCase().toLowerCase();
+    for(let i=N;i>=0;i--){
+      const [x,y]=pt(o.t-i*DT,o.k);
+      const al=Math.pow(1-i/N,1.3)*o.a;
+      ctx.fillStyle="rgba(255,255,255,"+al.toFixed(3)+")";
+      ctx.fillText(w[(N-i+o.k)%w.length],x,y);
+    }
+    const [hx,hy]=pt(o.t,o.k);
+    const g=ctx.createRadialGradient(hx,hy,0,hx,hy,16);
+    g.addColorStop(0,"rgba(255,255,255,"+o.a+")");g.addColorStop(1,"rgba(255,255,255,0)");
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(hx,hy,16,0,7);ctx.fill();
+  });
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
