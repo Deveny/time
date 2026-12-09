@@ -28,9 +28,14 @@
   font-family: altehaasbold;
   src: url(assets/fonts/AlteHaasGroteskBold.ttf);
 }
+@font-face {
+  font-family: silkscreen;
+  src: url(assets/fonts/Silkscreen/SilkscreenRegular.ttf);
+}
 		
         * {
             box-sizing: border-box;
+            font-family: silkscreen, altehaas, sans-serif;
         }
 
         html {
@@ -41,7 +46,7 @@
         body {
             padding: 0;
             margin: 0;
-            font-family: altehaas;
+            font-family: silkscreen, altehaas, sans-serif;
             overflow-x: hidden;
             overflow-y: scroll;
             width: 100vw;
@@ -64,7 +69,7 @@
             font-size: 1rem;
             backdrop-filter: blur(2px);
             font-weight: 100;
-            font-family: altehaas;
+            font-family: silkscreen, altehaas, sans-serif;
             letter-spacing: 1px;
         }
 
@@ -151,44 +156,42 @@
             padding: 0;
             width: 90vw;
             min-height: 100vh;
-            overflow: auto;
             background-color: transparent;
         }
-        .field>div {
+
+        /* The work-item is the grid cell. It keeps a fixed footprint,
+           so enlarging a card never moves its neighbours. */
+        .field > div {
             cursor: pointer;
-            border-radius: 0.75rem;
-            background-color: #5a5a5a;
             color: white;
-            box-shadow: inset 0 0 1.5rem 0.2rem rgba(255,255,255,0.55);
-            transition: opacity 0.35s, transform 0.35s, left 0.5s cubic-bezier(0.77, 0, 0.18, 1),
+            transition: opacity 0.35s, transform 0.35s,
+                        left 0.5s cubic-bezier(0.77, 0, 0.18, 1),
                         top 0.5s cubic-bezier(0.77, 0, 0.18, 1),
                         width 0.5s cubic-bezier(0.77, 0, 0.18, 1),
                         height 0.5s cubic-bezier(0.77, 0, 0.18, 1);
         }
 
-        .field>div.away {
+        .field > div.away {
             opacity: 0.35;
             transform: scale(0.96);
         }
 
-        .field>div.hovered {
+        .field > div.hovered {
             z-index: 500;
+        }
+
+        .field > div.is-large {
+            z-index: 600;
         }
 
         .snap {
             position: relative;
             display: inline-flex;
-            margin: 1rem 0rem 0rem 1rem;
+            margin: 1rem 0 0 1rem;
             left: 0;
             top: 0;
-            bottom: 0;
-            right: 0;
             height: 15rem;
             width: 24rem;
-            transition: left 0.5s cubic-bezier(0.77, 0, 0.18, 1),
-                        top 0.5s cubic-bezier(0.77, 0, 0.18, 1),
-                        width 0.5s cubic-bezier(0.77, 0, 0.18, 1),
-                        height 0.5s cubic-bezier(0.77, 0, 0.18, 1);
         }
 
         .random {
@@ -197,125 +200,170 @@
             margin: 0;
             height: 15rem;
             width: 24rem;
-            transition: left 0.5s cubic-bezier(0.77, 0, 0.18, 1),
-                        top 0.5s cubic-bezier(0.77, 0, 0.18, 1),
-                        width 0.5s cubic-bezier(0.77, 0, 0.18, 1),
-                        height 0.5s cubic-bezier(0.77, 0, 0.18, 1);
         }
 
         .list {
             position: relative;
             display: block;
-            margin: 3rem 0 3rem 3rem;
+            margin: 0 0 0.5rem 1rem;
             left: 0;
             top: 0;
-            height: 15rem;
-            width: 24rem;
-            transition: left 0.5s cubic-bezier(0.77, 0, 0.18, 1),
-                        top 0.5s cubic-bezier(0.77, 0, 0.18, 1),
-                        width 0.5s cubic-bezier(0.77, 0, 0.18, 1),
-                        height 0.5s cubic-bezier(0.77, 0, 0.18, 1);
+            height: auto;
+            width: calc(100% - 22rem);
         }
 
-        .tab {
+        .list:first-child {
+            margin-top: 1rem;
+        }
+
+        .field > div.list.away {
+            transform: none;
+        }
+
+        /* Zoom layer: grows from the cell without touching layout.
+           --ax / --ay (0%, 50% or 100%) decide which edge stays fixed. */
+        .zoom {
             position: absolute;
-            margin: 0;
-            left: 0;
-            top: 0;
-            bottom: 0;
-            right: 0;
-        }
-
-        .frame {
-            /*background: url(assets/left.jpeg) left top no-repeat, url(assets/right.jpeg) right top no-repeat, url(assets/mid.jpeg) center top repeat-x;
-            */background-size: auto 1.5rem;
-            height: 100%;
+            left: var(--ax, 50%);
+            top: var(--ay, 50%);
             width: 100%;
-            position: absolute;
-            border-radius: 0.75rem;
+            height: 100%;
+            transform: translate(calc(var(--ax, 50%) * -1), calc(var(--ay, 50%) * -1));
+            perspective: 1400px;
+            transition: width 0.5s cubic-bezier(0.77, 0, 0.18, 1),
+                        height 0.5s cubic-bezier(0.77, 0, 0.18, 1),
+                        left 0.5s cubic-bezier(0.77, 0, 0.18, 1),
+                        top 0.5s cubic-bezier(0.77, 0, 0.18, 1),
+                        transform 0.5s cubic-bezier(0.77, 0, 0.18, 1);
+        }
 
+        .work-item.is-large .zoom {
+            width: 200%;
+            height: 200%;
+        }
+
+        /* Flip */
+        .card {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.7s cubic-bezier(0.77, 0, 0.18, 1);
+        }
+
+        .work-item.is-flipped .card {
+            transform: rotateY(180deg);
+        }
+
+        .face {
+            position: absolute;
+            inset: 0;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            background-color: #5a5a5a;
+            box-shadow: inset 0 0 1.5rem 0.2rem rgba(255,255,255,0.55);
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+
+        .back {
+            transform: rotateY(180deg);
+            overflow-y: auto;
+        }
+
+        /* Toolbar dots sit above both faces, so they stay put while flipping */
+        .frame {
+            position: absolute;
+            inset: 0;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .frame .toolbar .btn {
+            pointer-events: auto;
         }
 
         .video {
-            height: 100%;
-            width: 100%;
             position: absolute;
+            inset: 0;
             border-radius: 0.75rem;
             border: 0.5px solid gray;
             overflow: hidden;
             text-align: center;
         }
+
         .video img, .video video {
-            border-radius: 0.75rem;
             width: 100%;
             height: 100%;
             object-fit: cover;
             display: block;
+            filter: blur(15px);
+            transform: scale(1.12);
+            transition: filter 0.5s, transform 0.5s;
         }
-        .video h3{
+
+        .video img.no-blur, .video video.no-blur {
+            filter: none;
+            transform: none;
+        }
+
+        .video h3 {
             text-transform: uppercase;
             font-size: 0.9rem;
             margin: 0;
             padding: 0.5rem;
             position: absolute;
-            top:50%;
+            top: 50%;
             width: 100%;
             text-align: center;
             display: none;
+            z-index: 2;
+            text-shadow: 0 0 0.6rem rgba(0,0,0,0.6);
         }
-        .closed{
-            height: 3rem;
-            transition: height 0.3s;
-        }
-        .closed img, .closed video{
-            display: none;
-        }
-        .closed h3, .show-names{
-            display: block !important; 
-        }
-        .small{
-            height: 15rem;
-            width: 24rem;
-        }
-        .medium{
-            height: 30rem;
-            width: 48rem;
-        }
-        .large{
-         height: 45rem;
-         width: 72rem;
-        }
-        .work-info {
-            position: absolute;
-            display: block;
-            margin-left: 100%;
-            padding-left: 2rem;
-            width: 30rem;
-            height: 100%;
-            color: white;
-            display: none;
 
+        .work-info {
+            padding: 2.6rem 1.5rem 1.5rem 1.5rem;
+            font-size: 0.85rem;
+            line-height: 1.45;
+            color: white;
+        }
+
+        .work-info h1 {
+            font-size: 1.05rem;
+            line-height: 1.2;
+            margin: 0 0 0.7rem 0;
         }
 
         h1 {
-            font-family: altehaas;
+            font-family: silkscreen, altehaas, sans-serif;
             text-transform: uppercase;
             font-style: italic;
             color: white;
         }
 
-
-
-        img {
-            filter: blur(15px);
-            transition: filter 0.5s, opacity 0,5s;
+        /* List view: titles only, no frames */
+        .list-title {
+            display: none;
+            padding: 0.7rem 1.2rem;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            background-color: #5a5a5a;
+            border-radius: 0.75rem;
+            box-shadow: inset 0 0 0.8rem 0.1rem rgba(255,255,255,0.55);
         }
-        .no-blur{
-            filter: none;
-            transition: filter 0.5s;
+
+        .list .list-title {
+            display: block;
         }
 
-        .field>div:hover img {
+        .list:hover .list-title {
+            text-decoration: underline;
+            text-underline-offset: 0.2em;
+        }
+
+        .list .zoom {
+            display: none;
         }
 
         /* ============ MOBILE ============ */
@@ -357,7 +405,7 @@
                 overflow-y: auto;
             }
 
-            /* No grid / detailed / freeform on mobile — screen too small */
+            /* No grid / list / freeform on mobile, the screen is too small */
             .modes {
                 display: none;
             }
@@ -367,42 +415,65 @@
                 padding: 1rem;
             }
 
-            /* Force a simple vertical column, overriding any inline JS positioning */
-            .field > div {
-                position: relative !important;
-                left: 0 !important;
-                top: 0 !important;
-                width: 100% !important;
-                height: 9rem !important;
-                display: block !important;
-                margin: 0 0 1rem 0 !important;
-                transform: none !important;
-                opacity: 1 !important;
-            }
-
-            .field > div.away {
-                opacity: 1 !important;
-                transform: none !important;
-            }
-
-            /* No resize toolbar needed in fixed mobile column */
-            .toolbar {
-                display: none;
-            }
-
-            /* Info appears underneath the tapped card, not as a side panel */
-            .work-info {
+            /* One simple column */
+            .field > div.work-item {
                 position: relative;
-                margin-left: 0;
-                padding-left: 0;
+                left: 0;
+                top: 0;
+                display: block;
                 width: 100%;
                 height: auto;
-                padding: 1rem 0 0 0;
-                display: none;
+                margin: 0 0 1rem 0;
+                transform: none;
+                opacity: 1;
             }
 
-            .work-info.mobile-open {
-                display: block;
+            .field > div.work-item.away {
+                opacity: 1;
+                transform: none;
+            }
+
+            .zoom {
+                position: relative;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: auto;
+                transform: none;
+                perspective: none;
+            }
+
+            .card {
+                height: auto;
+                transform: none;
+                transform-style: flat;
+            }
+
+            .face {
+                position: relative;
+                backface-visibility: visible;
+                -webkit-backface-visibility: visible;
+            }
+
+            .front {
+                height: 9rem;
+            }
+
+            /* Info opens underneath the tapped card */
+            .back {
+                display: none;
+                transform: none;
+                height: auto;
+                margin-top: 0.5rem;
+                overflow: visible;
+            }
+
+            .work-info {
+                padding: 1rem;
+            }
+
+            .frame, .list-title {
+                display: none;
             }
 
             h3 {
@@ -429,7 +500,7 @@
                 <div class="toggle-element" id="list">
                     <div class="btn magic"></div>
                 </div>
-                DETAILED
+                LIST
             </div>
             <div class="toggle">
                 <div class="toggle-element" id="random">
@@ -477,340 +548,251 @@
         </div>
     </div>
     <div class="field">
-        <div class="work-item snap" data-tag="experiment">
-            <div class="work-info">
-                <h1>Scamming Time</h1>
-                A platform.
-            </div>
-            <div class="video">
-                <video muted loop playsinline poster="assets/thumbnails/st.png"><source src="assets/bgs/cry.mp4" type="video/mp4"></video>
-                <h3>Scamming Time</h3>
-
-            </div>
-            <div class="frame">
-                <div class="toolbar">
-                    <a>
-                        <div class="btn b1 magic"></div>
-                    </a>
-                    <a>
-                        <div class="btn b2 magic"></div>
-                    </a>
-                    <a>
-                        <div class="btn b3 magic"></div>
-                    </a>
-                </div>
-            </div>
-        </div>
-        <div class="work-item snap" data-tag="business">
-            <div class="work-info">
-                <h1>Wine Not</h1>
-                Webshop for the yearly wine sale at OLVCplus. Paypall, Mastercard & Bancontact possible.  </div>
-            <div class="video">
-                <h3>Wine Not</h3>
-                <video muted loop playsinline poster="assets/thumbnails/wine.png"><source src="assets/bgs/cry.mp4" type="video/mp4"></video>
-            </div>
-            <div class="frame">
-                <div class="toolbar">
-                    <a>
-                        <div class="btn b1 magic"></div>
-                    </a>
-                    <a>
-                        <div class="btn b2 magic"></div>
-                    </a>
-                    <a>
-                        <div class="btn b3 magic"></div>
-                    </a>
-                </div>
-            </div>
-        </div>
-        <div class="work-item snap" data-tag="business">
-            <div class="work-info">
-                <h1>LUCA Interior Design</h1>
-                An online platform for an on- and offline printmaking workshop.
-            </div>
-            <div class="video">
-                <h3>LUCA Interior Design</h3>
-                <video muted loop playsinline poster="assets/thumbnails/dieter.png"><source src="assets/bgs/cry.mp4" type="video/mp4"></video>
-            </div>
-
-            <div class="frame">
-                <div class="toolbar">
-                    <a>
-                        <div class="btn b1 magic"></div>
-                    </a>
-                    <a>
-                        <div class="btn b2 magic"></div>
-                    </a>
-                    <a>
-                        <div class="btn b3 magic"></div>
-                    </a>
-                </div>
-            </div>
-        </div>
-        <div class="work-item snap" data-tag="business">
-            <div class="work-info">
-                <h1>Dieter Ravys</h1>
-                Artist website.
-            </div>
-            <div class="video">
-                <h3>Dieter Ravys</h3>
-                <video muted loop playsinline poster="assets/thumbnails/dieter.png"><source src="assets/bgs/cry.mp4" type="video/mp4"></video>
-            </div>
-
-            <div class="frame">
-                <div class="toolbar">
-                    <a>
-                        <div class="btn b1 magic"></div>
-                    </a>
-                    <a>
-                        <div class="btn b2 magic"></div>
-                    </a>
-                    <a>
-                        <div class="btn b3 magic"></div>
-                    </a>
-                </div>
-            </div>
-        </div>
-        <div class="work-item snap" data-tag="business">
-            <div class="work-info">
-                <h1>Shervin Sheikh Rezaei</h1>
-                An archive for architect Shervin Sheikh Rezaei.
-            </div>
-            <div class="video">
-                <h3>Shervin Sheikh Rezaei</h3>
-                <video muted loop playsinline poster="assets/thumbnails/sherrvs.png"><source src="assets/bgs/cry.mp4" type="video/mp4"></video>
-            </div>
-
-            <div class="frame">
-                <div class="toolbar">
-                    <a>
-                        <div class="btn b1 magic"></div>
-                    </a>
-                    <a>
-                        <div class="btn b2 magic"></div>
-                    </a>
-                    <a>
-                        <div class="btn b3 magic"></div>
-                    </a>
-                </div>
-            </div>
-        </div>
-        
-        <div class="work-item snap" data-tag="business">
-            <div class="work-info">
-                <h1>HELENAH</h1>
-                Private website with sortable audio library for clients and partners.
-            </div>
-            <div class="video">
-                <h3>HELENAH</h3>
-                <video muted loop playsinline poster="assets/thumbnails/hhh_1.3.1.jpg"><source src="assets/bgs/cry.mp4" type="video/mp4"></video>
-            </div>
-
-            <div class="frame">
-                <div class="toolbar">
-                    <a>
-                        <div class="btn b1 magic"></div>
-                    </a>
-                    <a>
-                        <div class="btn b2 magic"></div>
-                    </a>
-                    <a>
-                        <div class="btn b3 magic"></div>
-                    </a>
-                </div>
-            </div>
-        </div>
-        <div class="work-item snap" data-tag="business">
-            <div class="work-info">
-                <h1>Het Oude Badhuis</h1>
-                A virtual gallery exhibition for Het Oude Badhuis in Antwerp, as a substitute for their yearly overview
-                exhibition of all the participants of the Kids House workshops in early 2020 and late 2019.
-            </div>
-            <div class="video">
-                <h3>Het Oude Badhuis</h3>
-                <video muted loop playsinline poster="assets/thumbnails/kk.png"><source src="assets/bgs/cry.mp4" type="video/mp4"></video>
-            </div>
-
-            <div class="frame">
-                <div class="toolbar">
-                    <a>
-                        <div class="btn b1 magic"></div>
-                    </a>
-                    <a>
-                        <div class="btn b2 magic"></div>
-                    </a>
-                    <a>
-                        <div class="btn b3 magic"></div>
-                    </a>
-                </div>
-            </div>
-        </div>
         <div class="work-item snap" data-tag="experimental">
-            <div class="work-info">
-                <h1>Through the net</h1>
+            <div class="zoom">
+                <div class="card">
+                    <div class="face front">
+                        <div class="video">
+                            <video muted loop playsinline poster="assets/thumbnails/st.png"><source src="assets/bgs/cry.mp4" type="video/mp4"></video>
+                <h3>Scamming Time</h3>
+                        </div>
+                    </div>
+                    <div class="face back">
+                        <div class="work-info">
+                            <h1>Scamming Time</h1>
+                A platform.
+                        </div>
+                    </div>
+                </div>
+                <div class="frame">
+                    <div class="toolbar">
+                        <a><div class="btn b1 magic"></div></a>
+                        <a><div class="btn b2 magic"></div></a>
+                        <a><div class="btn b3 magic"></div></a>
+                    </div>
+                </div>
+            </div>
+            <div class="list-title">Scamming Time</div>
+        </div>
+
+        <div class="work-item snap" data-tag="business">
+            <div class="zoom">
+                <div class="card">
+                    <div class="face front">
+                        <div class="video">
+                            <h3>Dieter Ravys</h3>
+                <video muted loop playsinline poster="assets/thumbnails/dieter.png"><source src="assets/bgs/cry.mp4" type="video/mp4"></video>
+                        </div>
+                    </div>
+                    <div class="face back">
+                        <div class="work-info">
+                            <h1>Dieter Ravys</h1>
+                Artist website.
+                        </div>
+                    </div>
+                </div>
+                <div class="frame">
+                    <div class="toolbar">
+                        <a><div class="btn b1 magic"></div></a>
+                        <a><div class="btn b2 magic"></div></a>
+                        <a><div class="btn b3 magic"></div></a>
+                    </div>
+                </div>
+            </div>
+            <div class="list-title">Dieter Ravys</div>
+        </div>
+
+        <div class="work-item snap" data-tag="experimental">
+            <div class="zoom">
+                <div class="card">
+                    <div class="face front">
+                        <div class="video">
+                            <h3>Through the net</h3>
+                <video muted loop playsinline poster="assets/thumbnails/scriptie.png"><source src="assets/bgs/cry.mp4" type="video/mp4"></video>
+                        </div>
+                    </div>
+                    <div class="face back">
+                        <div class="work-info">
+                            <h1>Through the net</h1>
                 This non-linear reading website features an (ongoing) essay that is written and read in rhizomatic
                 order. After each chapter the user is presented multiple options of interest to continue the essay. The
                 text nodes are formed as a web.<br><br>
                 <div class="tag">offline</div>
                 <div class="tag">experimental</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="frame">
+                    <div class="toolbar">
+                        <a><div class="btn b1 magic"></div></a>
+                        <a><div class="btn b2 magic"></div></a>
+                        <a><div class="btn b3 magic"></div></a>
+                    </div>
+                </div>
             </div>
-            <div class="video">
-                <h3>Through the net</h3>
-                <video muted loop playsinline poster="assets/thumbnails/scriptie.png"><source src="assets/bgs/cry.mp4" type="video/mp4"></video>
-            </div>
+            <div class="list-title">Through the net</div>
+        </div>
 
-            <div class="frame">
-                <div class="toolbar">
-                    <a>
-                        <div class="btn b1 magic"></div>
-                    </a>
-                    <a>
-                        <div class="btn b2 magic"></div>
-                    </a>
-                    <a>
-                        <div class="btn b3 magic"></div>
-                    </a>
-                </div>
-            </div>
-        </div>
-       
-        <div class="work-item snap" data-tag="experiment">
-            <div class="work-info">
-                <h1>Deve Falls Series</h1>
-                Streaming site for  DEVE FALLS, a web series of 2 seasons. The website is only activated the hour of sunset.
-            </div>
-            <div class="video">
-                <h3>Deve Falls Series</h3>
+        <div class="work-item snap" data-tag="experimental">
+            <div class="zoom">
+                <div class="card">
+                    <div class="face front">
+                        <div class="video">
+                            <h3>Deve Falls Series</h3>
                 <video muted loop playsinline poster="assets/thumbnails/DF.png"><source src="assets/bgs/cry.mp4" type="video/mp4"></video>
-            </div>
-            <div class="frame">
-                <div class="toolbar">
-                    <a>
-                        <div class="btn b1 magic"></div>
-                    </a>
-                    <a>
-                        <div class="btn b2 magic"></div>
-                    </a>
-                    <a>
-                        <div class="btn b3 magic"></div>
-                    </a>
+                        </div>
+                    </div>
+                    <div class="face back">
+                        <div class="work-info">
+                            <h1>Deve Falls Series</h1>
+                Streaming site for  DEVE FALLS, a web series of 2 seasons. The website is only activated the hour of sunset.
+                        </div>
+                    </div>
+                </div>
+                <div class="frame">
+                    <div class="toolbar">
+                        <a><div class="btn b1 magic"></div></a>
+                        <a><div class="btn b2 magic"></div></a>
+                        <a><div class="btn b3 magic"></div></a>
+                    </div>
                 </div>
             </div>
-        </div>  
+            <div class="list-title">Deve Falls Series</div>
+        </div>
+
         <div class="work-item snap" data-tag="business">
-            <div class="work-info">
-                <h1>Image Shelter Zero Killed</h1>
-                An open call website for a project by Lieselotte Vloeberghs for S.M.A.K, designed as if it were a real 90's animal shelter. User-friendly yet dreamy forms and mailinglist.
-            </div>
-            <div class="video">
-                <h3 class="">Image Shelter Zero Killed</h3>
+            <div class="zoom">
+                <div class="card">
+                    <div class="face front">
+                        <div class="video">
+                            <h3 class="">Image Shelter Zero Killed</h3>
                 <video muted loop playsinline poster="assets/thumbnails/isok_1.2.1.jpg"><source src="assets/bgs/cry.mp4" type="video/mp4"></video>
-            </div>
-            <div class="frame">
-                <div class="toolbar">
-                    <a>
-                        <div class="btn b1 magic"></div>
-                    </a>
-                    <a>
-                        <div class="btn b2 magic"></div>
-                    </a>
-                    <a>
-                        <div class="btn b3 magic"></div>
-                    </a>
+                        </div>
+                    </div>
+                    <div class="face back">
+                        <div class="work-info">
+                            <h1>Image Shelter Zero Killed</h1>
+                An open call website for a project by Lieselotte Vloeberghs for S.M.A.K, designed as if it were a real 90's animal shelter. User-friendly yet dreamy forms and mailinglist.
+                        </div>
+                    </div>
+                </div>
+                <div class="frame">
+                    <div class="toolbar">
+                        <a><div class="btn b1 magic"></div></a>
+                        <a><div class="btn b2 magic"></div></a>
+                        <a><div class="btn b3 magic"></div></a>
+                    </div>
                 </div>
             </div>
+            <div class="list-title">Image Shelter Zero Killed</div>
         </div>
+
         <div class="work-item snap" data-tag="experimental">
-            <div class="work-info">
-                <h1>Snobs.be</h1>
-                Add your description for Snobs.be here.
-            </div>
-            <div class="video">
-                <h3>Snobs.be</h3>
+            <div class="zoom">
+                <div class="card">
+                    <div class="face front">
+                        <div class="video">
+                            <h3>Snobs.be</h3>
                 <video muted loop playsinline poster="assets/thumbnails/snobs.png"><source src="assets/bgs/cry.mp4" type="video/mp4"></video>
-            </div>
-            <div class="frame">
-                <div class="toolbar">
-                    <a>
-                        <div class="btn b1 magic"></div>
-                    </a>
-                    <a>
-                        <div class="btn b2 magic"></div>
-                    </a>
-                    <a>
-                        <div class="btn b3 magic"></div>
-                    </a>
+                        </div>
+                    </div>
+                    <div class="face back">
+                        <div class="work-info">
+                            <h1>Snobs.be</h1>
+                Add your description for Snobs.be here.
+                        </div>
+                    </div>
+                </div>
+                <div class="frame">
+                    <div class="toolbar">
+                        <a><div class="btn b1 magic"></div></a>
+                        <a><div class="btn b2 magic"></div></a>
+                        <a><div class="btn b3 magic"></div></a>
+                    </div>
                 </div>
             </div>
+            <div class="list-title">Snobs.be</div>
         </div>
+
         <div class="work-item snap" data-tag="experimental">
-            <div class="work-info">
-                <h1>Nemosquitopas</h1>
-                Add your description for Nemosquitopas here.
-            </div>
-            <div class="video">
-                <h3>Nemosquitopas</h3>
+            <div class="zoom">
+                <div class="card">
+                    <div class="face front">
+                        <div class="video">
+                            <h3>Nemosquitopas</h3>
                 <video muted loop playsinline poster="assets/thumbnails/nemosquitopas.png"><source src="assets/bgs/cry.mp4" type="video/mp4"></video>
-            </div>
-            <div class="frame">
-                <div class="toolbar">
-                    <a>
-                        <div class="btn b1 magic"></div>
-                    </a>
-                    <a>
-                        <div class="btn b2 magic"></div>
-                    </a>
-                    <a>
-                        <div class="btn b3 magic"></div>
-                    </a>
+                        </div>
+                    </div>
+                    <div class="face back">
+                        <div class="work-info">
+                            <h1>Nemosquitopas</h1>
+                Add your description for Nemosquitopas here.
+                        </div>
+                    </div>
+                </div>
+                <div class="frame">
+                    <div class="toolbar">
+                        <a><div class="btn b1 magic"></div></a>
+                        <a><div class="btn b2 magic"></div></a>
+                        <a><div class="btn b3 magic"></div></a>
+                    </div>
                 </div>
             </div>
+            <div class="list-title">Nemosquitopas</div>
         </div>
+
         <div class="work-item snap" data-tag="experimental">
-            <div class="work-info">
-                <h1>Mur.land</h1>
-                Add your description for Mur.land here.
-            </div>
-            <div class="video">
-                <h3>Mur.land</h3>
+            <div class="zoom">
+                <div class="card">
+                    <div class="face front">
+                        <div class="video">
+                            <h3>Mur.land</h3>
                 <video muted loop playsinline poster="assets/thumbnails/murland.png"><source src="assets/bgs/cry.mp4" type="video/mp4"></video>
-            </div>
-            <div class="frame">
-                <div class="toolbar">
-                    <a>
-                        <div class="btn b1 magic"></div>
-                    </a>
-                    <a>
-                        <div class="btn b2 magic"></div>
-                    </a>
-                    <a>
-                        <div class="btn b3 magic"></div>
-                    </a>
+                        </div>
+                    </div>
+                    <div class="face back">
+                        <div class="work-info">
+                            <h1>Mur.land</h1>
+                Add your description for Mur.land here.
+                        </div>
+                    </div>
+                </div>
+                <div class="frame">
+                    <div class="toolbar">
+                        <a><div class="btn b1 magic"></div></a>
+                        <a><div class="btn b2 magic"></div></a>
+                        <a><div class="btn b3 magic"></div></a>
+                    </div>
                 </div>
             </div>
+            <div class="list-title">Mur.land</div>
         </div>
+
         <div class="work-item snap" data-tag="business">
-            <div class="work-info">
-                <h1>Benjamin Abel Meirhaeghe</h1>
-                Add your description for Benjamin Abel Meirhaeghe here.
-            </div>
-            <div class="video">
-                <h3>Benjamin Abel Meirhaeghe</h3>
+            <div class="zoom">
+                <div class="card">
+                    <div class="face front">
+                        <div class="video">
+                            <h3>Benjamin Abel Meirhaeghe</h3>
                 <video muted loop playsinline poster="assets/thumbnails/benjamin.png"><source src="assets/bgs/cry.mp4" type="video/mp4"></video>
-            </div>
-            <div class="frame">
-                <div class="toolbar">
-                    <a>
-                        <div class="btn b1 magic"></div>
-                    </a>
-                    <a>
-                        <div class="btn b2 magic"></div>
-                    </a>
-                    <a>
-                        <div class="btn b3 magic"></div>
-                    </a>
+                        </div>
+                    </div>
+                    <div class="face back">
+                        <div class="work-info">
+                            <h1>Benjamin Abel Meirhaeghe</h1>
+                Add your description for Benjamin Abel Meirhaeghe here.
+                        </div>
+                    </div>
+                </div>
+                <div class="frame">
+                    <div class="toolbar">
+                        <a><div class="btn b1 magic"></div></a>
+                        <a><div class="btn b2 magic"></div></a>
+                        <a><div class="btn b3 magic"></div></a>
+                    </div>
                 </div>
             </div>
+            <div class="list-title">Benjamin Abel Meirhaeghe</div>
         </div>
     </div>
 
@@ -824,48 +806,81 @@
     });
 
     function relay(x) {
-        $(".field > div").attr('class', 'work-item ' + x);
+        var items = $('.field > div');
+        var rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+        var itemW = 24 * rem;
+        var itemH = 15 * rem;
+
+        // switch mode, reset per-card state
+        items.removeClass('snap random list is-flipped is-large').addClass(x);
+        items.css({ left: '', top: '' });
+        items.each(function () {
+            this.style.removeProperty('--ax');
+            this.style.removeProperty('--ay');
+        });
 
         if (x == 'random') {
-            $(".field > div").each(function () {
+            var fieldW = $('.field').width();
+            var fieldH = $('.field').height();
+            items.each(function () {
                 $(this).css({
-                    left: Math.random() * ($('.field').width() - $(this).width()),
-                    top: Math.random() * ($('.field').height() - $(this).height())
+                    left: Math.random() * Math.max(0, fieldW - itemW),
+                    top: Math.random() * Math.max(0, fieldH - itemH)
                 });
             });
-        } else {
-            $('.field > div').css({ left: '', top: '' });
         }
 
         if (x == 'list') {
-            $('.work-info').fadeIn();
-        } else {
-            $('.work-info').fadeOut();
+            $('.field video').each(function () { this.pause(); });
         }
     }
 
+    // Decide which edges of the cell stay fixed when a card is enlarged,
+    // so the enlarged card grows towards the middle of the screen.
+    function setZoomAnchor(item) {
+        var r = item[0].getBoundingClientRect();
+        var cx = (r.left + r.width / 2) / window.innerWidth;
+        var cy = (r.top + r.height / 2) / window.innerHeight;
+        var ax = cx < 0.34 ? '0%' : (cx > 0.66 ? '100%' : '50%');
+        var ay = cy < 0.34 ? '0%' : (cy > 0.66 ? '100%' : '50%');
+        item[0].style.setProperty('--ax', ax);
+        item[0].style.setProperty('--ay', ay);
+    }
 
-
+    function playVideo(item) {
+        var vid = item.find('.video video')[0];
+        if (vid) {
+            var p = vid.play();
+            if (p && p.catch) { p.catch(function () {}); }
+        }
+    }
 
     $(document).ready(function () {
 
-        $(".field > div").hover(function(){
-            $(this).find('h3').fadeIn();
-            $(this).find('.video img, .video video').removeClass('no-blur');
-            $(this).addClass('hovered');
+        $(".field > div").hover(function () {
+            var item = $(this);
+            item.addClass('hovered');
             $('.field > div').not(this).addClass('away');
-            var vid = $(this).find('.video video')[0];
-            if (vid) { vid.play(); }
-        },function(){
-            $(this).find('h3').fadeOut();
-            $(this).find('.video img, .video video').addClass('no-blur');
-            $(this).removeClass('hovered');
+            if (item.hasClass('list')) { return; }
+
+            item.find('h3').fadeIn();
+            item.find('.video img, .video video').addClass('no-blur');
+            if (!item.hasClass('is-flipped')) { playVideo(item); }
+        }, function () {
+            var item = $(this);
+            item.removeClass('hovered');
             $('.field > div').not(this).removeClass('away');
-            var vid = $(this).find('.video video')[0];
+            if (item.hasClass('list')) { return; }
+
+            if (!$('#names').hasClass('active')) { item.find('h3').fadeOut(); }
+            if (!$('#looks').hasClass('active')) {
+                item.find('.video img, .video video').removeClass('no-blur');
+            }
+            var vid = item.find('.video video')[0];
             if (vid) { vid.pause(); }
         });
 
-        // Mode toggles (snap / list / random) — whole row clickable
+        // Mode toggles (grid / list / freeform), whole row clickable
         $('.modes .toggle').click(function () {
             var el = $(this).find('.toggle-element');
             el.addClass('active');
@@ -873,7 +888,7 @@
             relay(el.attr('id'));
         });
 
-        // Filter toggles (lofi / hifi) — whole row clickable
+        // Filter toggles (lofi / hifi), whole row clickable
         $('.filters .toggle').click(function () {
             var el = $(this).find('.toggle-element');
             var id = el.attr('id');
@@ -890,7 +905,7 @@
             }
         });
 
-        // Style toggles (names / looks) — whole row clickable
+        // Style toggles (names / looks), whole row clickable
         $('.styles .toggle').click(function () {
             var el = $(this).find('.toggle-element');
             var id = el.attr('id');
@@ -907,32 +922,20 @@
             }
         });
 
-        $('.b1').click(function () {
-            var item = $(this).closest('.field > div');
-            item.removeClass('small medium large').addClass('closed');
-            // Blur and stop the video, hide the detail info for this item
-            item.find('.video img, .video video').removeClass('no-blur');
-            var vid = item.find('.video video')[0];
-            if (vid) { vid.pause(); }
-            item.find('.work-info').fadeOut();
-        });
-        $('.b2').click(function () {
-            var item = $(this).closest('.field > div');
-            item.removeClass('closed medium large').addClass('small');
-            if ($('#list').hasClass('active')) {
-                item.find('.work-info').fadeIn();
-            }
-        });
-        $('.b3').click(function () {
-            var item = $(this).closest('.field > div');
-            item.removeClass('closed small large').addClass('medium');
-            if ($('#list').hasClass('active')) {
-                item.find('.work-info').fadeIn();
-            }
+        // Dot 1 (orange): nothing for now
+
+        // Dot 2: flip the card, info on the back
+        $('.b2').click(function (e) {
+            e.stopPropagation();
+            $(this).closest('.work-item').toggleClass('is-flipped');
         });
 
-        $(".field > div").mousedown(function () {
-            $(this).css('zIndex', '+1');
+        // Dot 3: toggle large / small, neighbours stay where they are
+        $('.b3').click(function (e) {
+            e.stopPropagation();
+            var item = $(this).closest('.work-item');
+            if (!item.hasClass('is-large')) { setZoomAnchor(item); }
+            item.toggleClass('is-large');
         });
 
         // Mobile: purple ball opens/closes fullscreen nav
@@ -945,16 +948,16 @@
             $(".field > div").off('mouseenter mouseleave');
             $(".field > div").on('click', function () {
                 var item = $(this);
-                var info = item.find('.work-info');
-                var isOpen = info.hasClass('mobile-open');
+                var back = item.find('.back');
+                var isOpen = back.is(':visible');
 
-                $('.work-info').removeClass('mobile-open').slideUp(200);
-                $('.field > div video').each(function () { this.pause(); });
+                $('.field .back').slideUp(200);
+                $('.field video').each(function () { this.pause(); }).removeClass('no-blur');
 
                 if (!isOpen) {
-                    info.addClass('mobile-open').slideDown(200);
-                    var vid = item.find('.video video')[0];
-                    if (vid) { vid.play(); }
+                    back.slideDown(200);
+                    item.find('.video video').addClass('no-blur');
+                    playVideo(item);
                 }
             });
         }
